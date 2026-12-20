@@ -30,18 +30,18 @@ import {
 } from "recharts";
 import { useEffect, useState } from "react";
 
-import type { Book, Thesis, Announcement } from "@/types";
+import type { Book, Thesis } from "@/types";
 
 import {
   getBookSummary,
   getMostViewedBooks,
 } from "@/api/book";
 import {
-  getAllThesis,
+  getThesisSummary,
   getMostViewedThesis,
   getFydpCountByYear,
 } from "@/api/thesis";
-import { getAnnouncements } from "@/api/announcement";
+import { getAnnouncementSummary } from "@/api/announcement";
 import {
   getInchargeSummary,
 } from "@/api/incharge";
@@ -182,27 +182,25 @@ const timed = async (name: string, request: Promise<any>) => {
 const [
   bookSummary,
   mostViewedBooks,
-  thesisResponse,
+  thesisSummary,
   fydpData,
   mostViewedThesis,
-  announcements,
+  announcementSummary,
   inchargeSummary,
   keywords,
   activity,
 ] = await Promise.all([
   timed("Book Summary", getBookSummary()),
   timed("Most Viewed Books", getMostViewedBooks()),
-  timed("All FYDPs", getAllThesis()),
+  timed("Thesis Summary", getThesisSummary()),
   timed("FYDP by year", getFydpCountByYear()),
   timed("Most viewed FYDP", getMostViewedThesis()),
-  timed("Announcements", getAnnouncements()),
+  timed("Announcement Summary", getAnnouncementSummary()),
   timed("Incharge Summary", getInchargeSummary()),
   timed("Top keywords", getTopKeywords()),
   timed("Recent activity", getRecentActivity()),
 ]);
 
-
-    const thesis: Thesis[] = thesisResponse.thesis;
 
 // BOOKS
 setTopBooks(mostViewedBooks);
@@ -212,7 +210,9 @@ setBookCount(bookSummary.totalBooks);
 setDigitalBooks(bookSummary.digitalBooks);
 
     // THESIS / FYDP
-    setThesisCount(thesis.length);
+    setThesisCount(thesisSummary.total);
+
+    setThesisAddedThisMonth(thesisSummary.addedThisMonth ?? 0);
 
     setAllFydpByYear(fydpData);
 
@@ -222,27 +222,11 @@ setDigitalBooks(bookSummary.digitalBooks);
       );
     }
 
-    const now = new Date();
-
-    setThesisAddedThisMonth(
-      thesis.filter((t) => {
-        const upload = new Date(t.uploadDate);
-
-        return (
-          upload.getMonth() === now.getMonth() &&
-          upload.getFullYear() === now.getFullYear()
-        );
-      }).length
-    );
-
     setTopThesis(mostViewedThesis);
 
     // ANNOUNCEMENTS
-    setAnnouncementCount(announcements.length);
-
-    setPinnedAnnouncements(
-      announcements.filter((a: Announcement) => a.pinned).length
-    );
+    setAnnouncementCount(announcementSummary.total);
+    setPinnedAnnouncements(announcementSummary.pinned);
 
     // INCHARGES
 setInchargeCount(inchargeSummary.total);

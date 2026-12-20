@@ -34,6 +34,15 @@ export const getAnnouncements = async () => {
 };
 
 // ==========================
+// GET ANNOUNCEMENT SUMMARY (COUNT)
+// ==========================
+
+export const getAnnouncementSummary = async () => {
+  const response = await API.get("/announcement/summary");
+  return response.data;
+};
+
+// ==========================
 // GET SINGLE ANNOUNCEMENT
 // ==========================
 export const getAnnouncement = async (id: string) => {
