@@ -1,3 +1,4 @@
+from datetime import datetime
 from fastapi import (
     APIRouter,
     UploadFile,
@@ -193,6 +194,62 @@ async def get_all_thesis():
     return {
         "message": "FYDP fetched successfully.",
         "thesis": theses
+    }
+
+
+# ============================================================
+# GET THESIS SUMMARY (COUNT)
+# ============================================================
+
+@router.get("/summary")
+async def get_thesis_summary():
+
+    now = datetime.utcnow()
+    month_prefix = f"{now.year:04d}-{now.month:02d}"
+
+    total_result = list(
+        thesis_collection.aggregate([
+            {
+                "$group": {
+                    "_id": None,
+                    "total": {"$sum": 1}
+                }
+            },
+            {
+                "$project": {
+                    "_id": 0,
+                    "total": 1
+                }
+            }
+        ])
+    )
+
+    total = total_result[0]["total"] if total_result else 0
+
+    monthly_result = list(
+        thesis_collection.aggregate([
+            {
+                "$match": {
+                    "uploadDate": {"$regex": f"^{month_prefix}"}
+                }
+            },
+            {
+                "$group": {
+                    "_id": None,
+                    "count": {"$sum": 1}
+                }
+            }
+        ])
+    )
+
+    added_this_month = (
+        monthly_result[0]["count"] if monthly_result else 0
+    )
+
+    return {
+        "message": "Thesis summary fetched successfully.",
+        "total": total,
+        "addedThisMonth": added_this_month
     }
 
 

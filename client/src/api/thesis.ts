@@ -14,6 +14,15 @@ export async function getAllThesis() {
 }
 
 // ==========================
+// GET THESIS SUMMARY (COUNT)
+// ==========================
+
+export async function getThesisSummary() {
+  const response = await API.get("/thesis/summary");
+  return response.data;
+}
+
+// ==========================
 // CREATE THESIS
 // ==========================
 

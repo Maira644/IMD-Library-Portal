@@ -77,6 +77,50 @@ async def get_all_announcements():
     }
 
 # ==========================
+# GET ANNOUNCEMENT SUMMARY (COUNT)
+# ==========================
+
+@router.get("/summary")
+async def get_announcement_summary():
+
+    result = list(
+        announcement_collection.aggregate([
+            {
+                "$group": {
+                    "_id": None,
+                    "total": {"$sum": 1},
+                    "pinned": {
+                        "$sum": {
+                            "$cond": [
+                                {"$eq": ["$pinned", True]},
+                                1,
+                                0
+                            ]
+                        }
+                    }
+                }
+            },
+            {
+                "$project": {
+                    "_id": 0,
+                    "total": 1,
+                    "pinned": 1
+                }
+            }
+        ])
+    )
+
+    summary = result[0] if result else {
+        "total": 0,
+        "pinned": 0
+    }
+
+    return {
+        "message": "Announcement summary fetched successfully.",
+        **summary
+    }
+
+# ==========================
 # GET ANNOUNCEMENT BY ID
 # ==========================
 @router.get("/{announcement_id}")
