@@ -144,6 +144,49 @@ async def get_all_books():
     }
 
 # ==========================
+# GET BOOK SUMMARY
+# ==========================
+@router.get("/summary")
+async def get_book_summary():
+
+    result = list(
+        book_collection.aggregate([
+            {
+                "$group": {
+                    "_id": None,
+                    "totalBooks": {"$sum": 1},
+                    "digitalBooks": {
+                        "$sum": {
+                            "$cond": [
+                                {"$eq": ["$digitalCopy", True]},
+                                1,
+                                0
+                            ]
+                        }
+                    }
+                }
+            },
+            {
+                "$project": {
+                    "_id": 0,
+                    "totalBooks": 1,
+                    "digitalBooks": 1
+                }
+            }
+        ])
+    )
+
+    summary = result[0] if result else {
+        "totalBooks": 0,
+        "digitalBooks": 0
+    }
+
+    return {
+        "message": "Book summary fetched successfully.",
+        **summary
+    }
+
+# ==========================
 # GET MOST VIEWED BOOKS
 # ==========================
 @router.get("/most-viewed")
