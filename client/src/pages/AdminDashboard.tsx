@@ -32,14 +32,19 @@ import { useEffect, useState } from "react";
 
 import type { Book, Thesis, Announcement } from "@/types";
 
-import { getAllBooks } from "@/api/book";
+import {
+  getBookSummary,
+  getMostViewedBooks,
+} from "@/api/book";
 import {
   getAllThesis,
   getMostViewedThesis,
   getFydpCountByYear,
 } from "@/api/thesis";
 import { getAnnouncements } from "@/api/announcement";
-import { getAllIncharges } from "@/api/incharge";
+import {
+  getInchargeSummary,
+} from "@/api/incharge";
 import {
   getTopKeywords,
   getRecentActivity,
@@ -118,8 +123,9 @@ export function AdminDashboard() {
     >([]);
 
   const fydpByYear = [...allFydpByYear]
-    .sort((a, b) => b.year - a.year)
-    .slice(0, 16);
+  .sort((a, b) => a.year - b.year);
+
+const chartMinWidth = fydpByYear.length * 56;
 
   const selectedYearData = allFydpByYear.find(
     (item) =>
@@ -135,115 +141,125 @@ export function AdminDashboard() {
     fetchDashboardData();
   }, []);
 
-  async function fetchDashboardData() {
-    try {
-      setLoading(true);
+  
+async function fetchDashboardData() {
+  try {
+    setLoading(true);
 
-      // ================= BOOKS =================
+    // const [
+    //   booksResponse,
+    //   thesisResponse,
+    //   fydpData,
+    //   mostViewedThesis,
+    //   announcements,
+    //   incharges,
+    //   keywords,
+    //   activity,
+    // ] = await Promise.all([
+    //   getAllBooks(),
+    //   getAllThesis(),
+    //   getFydpCountByYear(),
+    //   getMostViewedThesis(),
+    //   getAnnouncements(),
+    //   getAllIncharges(),
+    //   getTopKeywords(),
+    //   getRecentActivity(),
+    // ]);
 
-      const booksResponse = await getAllBooks();
-      const books: Book[] = booksResponse.books;
 
-      setTopBooks(
-        [...books]
-          .sort((a, b) => b.views - a.views)
-          .slice(0, 5)
-      );
+const timed = async (name: string, request: Promise<any>) => {
+  const start = performance.now();
 
-      setBookCount(books.length);
-
-      setDigitalBooks(
-        books.filter((b) => b.digitalCopy).length
-      );
-
-      // ================= THESIS / FYDP =================
-
-      const thesisResponse = await getAllThesis();
-      const thesis: Thesis[] = thesisResponse.thesis;
-
-      setThesisCount(thesis.length);
-
-      // Get real FYDP count by year
-      const fydpData = await getFydpCountByYear();
-      setAllFydpByYear(fydpData);
-
-      if (fydpData.length > 0) {
-        setSelectedFydpYear(
-          fydpData[fydpData.length - 1].year.toString()
-        );
-      }
-
-      const now = new Date();
-
-      setThesisAddedThisMonth(
-        thesis.filter((t) => {
-          const upload = new Date(t.uploadDate);
-
-          return (
-            upload.getMonth() === now.getMonth() &&
-            upload.getFullYear() === now.getFullYear()
-          );
-        }).length
-      );
-
-      const mostViewedThesis =
-        await getMostViewedThesis();
-
-      setTopThesis(mostViewedThesis);
-
-      // ================= ANNOUNCEMENTS =================
-
-      const announcements: Announcement[] =
-        await getAnnouncements();
-
-      setAnnouncementCount(
-        announcements.length
-      );
-
-      setPinnedAnnouncements(
-        announcements.filter(
-          (a) => a.pinned
-        ).length
-      );
-
-      // ================= INCHARGES =================
-
-      const incharges =
-        await getAllIncharges();
-
-      setInchargeCount(
-        incharges.length
-      );
-
-      setActiveIncharges(
-        incharges.filter(
-          (i: any) => i.active
-        ).length
-      );
-
-      // ================= TOP SEARCHED KEYWORDS =================
-
-      const keywords =
-        await getTopKeywords();
-
-      setTopKeywords(keywords);
-
-      // ================= RECENT ACTIVITY =================
-
-      const activity =
-        await getRecentActivity();
-
-      setRecentActivity(activity);
-
-    } catch (error) {
-      console.error(
-        "Failed to load dashboard data:",
-        error
-      );
-    } finally {
-      setLoading(false);
-    }
+  try {
+    return await request;
+  } finally {
+    console.log(
+      `${name}: ${(performance.now() - start).toFixed(0)} ms`
+    );
   }
+};
+
+const [
+  bookSummary,
+  mostViewedBooks,
+  thesisResponse,
+  fydpData,
+  mostViewedThesis,
+  announcements,
+  inchargeSummary,
+  keywords,
+  activity,
+] = await Promise.all([
+  timed("Book Summary", getBookSummary()),
+  timed("Most Viewed Books", getMostViewedBooks()),
+  timed("All FYDPs", getAllThesis()),
+  timed("FYDP by year", getFydpCountByYear()),
+  timed("Most viewed FYDP", getMostViewedThesis()),
+  timed("Announcements", getAnnouncements()),
+  timed("Incharge Summary", getInchargeSummary()),
+  timed("Top keywords", getTopKeywords()),
+  timed("Recent activity", getRecentActivity()),
+]);
+
+
+    const thesis: Thesis[] = thesisResponse.thesis;
+
+// BOOKS
+setTopBooks(mostViewedBooks);
+
+setBookCount(bookSummary.totalBooks);
+
+setDigitalBooks(bookSummary.digitalBooks);
+
+    // THESIS / FYDP
+    setThesisCount(thesis.length);
+
+    setAllFydpByYear(fydpData);
+
+    if (fydpData.length > 0) {
+      setSelectedFydpYear(
+        fydpData[fydpData.length - 1].year.toString()
+      );
+    }
+
+    const now = new Date();
+
+    setThesisAddedThisMonth(
+      thesis.filter((t) => {
+        const upload = new Date(t.uploadDate);
+
+        return (
+          upload.getMonth() === now.getMonth() &&
+          upload.getFullYear() === now.getFullYear()
+        );
+      }).length
+    );
+
+    setTopThesis(mostViewedThesis);
+
+    // ANNOUNCEMENTS
+    setAnnouncementCount(announcements.length);
+
+    setPinnedAnnouncements(
+      announcements.filter((a: Announcement) => a.pinned).length
+    );
+
+    // INCHARGES
+setInchargeCount(inchargeSummary.total);
+setActiveIncharges(inchargeSummary.active);
+
+    // TOP SEARCHED KEYWORDS
+    setTopKeywords(keywords);
+
+    // RECENT ACTIVITY
+    setRecentActivity(activity);
+
+  } catch (error) {
+    console.error("Failed to load dashboard data:", error);
+  } finally {
+    setLoading(false);
+  }
+}
 
   if (loading) {
     return (
@@ -266,14 +282,14 @@ export function AdminDashboard() {
         `}</style>
 
         <PageHeader
-          title="Admin dashboard"
+          title="Admin Dashboard"
           description="Overview of your library system."
         />
 
         <div className="flex items-center justify-center gap-2 rounded-md border bg-muted/30 py-6">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
           <span className="text-sm font-medium text-muted-foreground">
-            Loading dashboard...
+            Loading Dashboard...
           </span>
         </div>
 
@@ -327,9 +343,9 @@ export function AdminDashboard() {
   }
 
   return (
-    <div>
+  <div className="w-full min-w-0 max-w-full">
       <PageHeader
-        title="Admin dashboard"
+        title="Admin Dashboard"
         description="Overview of your library system."
       />
 
@@ -367,7 +383,7 @@ export function AdminDashboard() {
 
       {/* ================= FYDP BY YEAR ================= */}
 
-      <Card className="mt-6">
+      <Card className="mt-6 min-w-0 overflow-hidden">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <GraduationCap className="h-4 w-4" />
@@ -375,14 +391,16 @@ export function AdminDashboard() {
           </CardTitle>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="min-w-0">
           {/* ================= BAR CHART ================= */}
 
-          <ChartContainer
-            config={chartConfig}
-            className="h-56 w-full"
-          >
-            <BarChart
+          <div className="w-full overflow-x-auto pb-2">
+  <div style={{ minWidth: chartMinWidth }}>
+    <ChartContainer
+      config={chartConfig}
+      className="h-56 w-full"
+    >
+      <BarChart
               data={fydpByYear}
               margin={{
                 top: 5,
@@ -434,8 +452,10 @@ export function AdminDashboard() {
                 fill="var(--chart-1)"
                 radius={[5, 5, 0, 0]}
               />
-            </BarChart>
-          </ChartContainer>
+                  </BarChart>
+    </ChartContainer>
+  </div>
+</div>
 
           {/* ================= SELECT YEAR + RESULT ================= */}
 

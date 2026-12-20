@@ -232,3 +232,36 @@ def delete_incharge(
     return {
         "message": "Incharge deleted successfully."
     }
+
+
+@router.get("/incharges/summary")
+def get_incharges_summary(
+    admin=Depends(require_roles("admin"))
+):
+    result = list(
+        incharge_collection.aggregate([
+            {
+                "$group": {
+                    "_id": None,
+                    "total": {"$sum": 1},
+                    "active": {
+                        "$sum": {
+                            "$cond": [
+                                {"$eq": ["$active", True]},
+                                1,
+                                0
+                            ]
+                        }
+                    }
+                }
+            }
+        ])
+    )
+
+    if not result:
+        return {"total": 0, "active": 0}
+
+    return {
+        "total": result[0]["total"],
+        "active": result[0]["active"]
+    }

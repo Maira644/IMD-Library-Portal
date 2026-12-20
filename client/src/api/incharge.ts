@@ -48,3 +48,8 @@ export async function deleteIncharge(
 
   return response.data;
 }
+
+export async function getInchargeSummary() {
+  const response = await API.get("/admin/incharges/summary");
+  return response.data;
+}

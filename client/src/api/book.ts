@@ -13,6 +13,14 @@ export async function getAllBooks() {
 }
 
 // ==========================
+// GET BOOK SUMMARY
+// ==========================
+export async function getBookSummary() {
+  const response = await API.get("/book/summary");
+  return response.data;
+}
+
+// ==========================
 // CREATE BOOK
 // ==========================
 export async function createBook(formData: FormData) {
