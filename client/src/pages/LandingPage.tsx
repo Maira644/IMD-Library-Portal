@@ -114,7 +114,7 @@ export function LandingPage() {
         const list = sorted.slice(0, 4).map((t: any) => ({
           id: t.id,
           title: t.title,
-          sub: Array.isArray(t.studentNames) ? t.studentNames.join(", ") : t.studentNames,
+          sub: t.studentRollNos?.join(", ") ?? "",
         }));
         setThesis(list);
       } catch {

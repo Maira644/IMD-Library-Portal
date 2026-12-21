@@ -78,7 +78,7 @@ export function ThesisPage({
       list = list.filter(
         (t) =>
           t.title.toLowerCase().includes(n) ||
-          t.studentNames.some((s) => s.toLowerCase().includes(n)),
+          (t.studentRollNos ?? []).some((s) => s.toLowerCase().includes(n)),
       );
     }
 
@@ -102,7 +102,7 @@ export function ThesisPage({
         <div className="min-w-0">
           <p className="font-medium truncate">{t.title}</p>
           <p className="text-xs text-muted-foreground truncate">
-            {t.studentNames.join(", ")}
+            {t.studentRollNos?.join(", ")}
           </p>
         </div>
       ),
