@@ -204,17 +204,17 @@ export function LandingPage() {
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-primary">
                 <span className="h-px w-6 bg-primary/50" />
-                Catalog No. 000.1 — University Digital Library
+                Catalog No. 000.1 — IMD Digital Library Portal
               </div>
 
               <h1 className="mt-5 font-serif text-5xl font-bold leading-[1.05] tracking-tight text-foreground md:text-7xl">
-                Knowledge,
+                Digital Gateway
                 <br />
-                <span className="text-primary">elegantly organized.</span>
+                <span className="text-primary">to Knowledge</span>
               </h1>
 
               <p className="mt-6 max-w-lg text-lg text-muted-foreground">
-                Every book, FYDP, and academic resource — cataloged, cross-referenced, and one search away.
+                Departmental digital gateway to Final Year Design Projects (FYDPs) and Books, supporting learning and academic excellence.
               </p>
 
               <form className="mt-9 max-w-md" onSubmit={handleSearchSubmit}>
@@ -269,7 +269,7 @@ export function LandingPage() {
         <p className="mt-2 text-muted-foreground">Built for students, curated by librarians, governed by admins.</p>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {[
-            { tag: "A", icon: BookOpen, title: "Rich catalog", desc: "Books & FYDP with metadata, previews, and PDFs." },
+            { tag: "A", icon: BookOpen, title: "Rich catalog", desc: "FYDPs & Books with metadata, previews, and PDFs." },
             { tag: "B", icon: Search, title: "Instant search", desc: "Autocomplete, keyword matching, filters and sorting." },
             { tag: "C", icon: ShieldCheck, title: "Role-based access", desc: "Admin, Incharge, Student — each with tailored tools." },
           ].map((f, i) => (
@@ -484,14 +484,18 @@ function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground">
+      <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-6 py-2">
+        <Link to="/" className="flex items-center gap-3">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
             <Library className="h-5 w-5" />
           </div>
           <div className="leading-tight">
-            <p className="text-sm font-bold">IMD Library</p>
-            <p className="text-xs text-muted-foreground">University Portal</p>
+            <p className="text-sm font-bold">Digital Library Portal</p>
+            <p className="text-[11px] leading-snug text-muted-foreground">
+              Department of Industrial &amp; Manufacturing Engineering (IMD)
+              <br />
+              NED University of Engineering &amp; Technology.
+            </p>
           </div>
         </Link>
         <nav className="hidden gap-6 text-sm text-muted-foreground md:flex">
@@ -499,7 +503,7 @@ function PublicHeader() {
           <a href="#announcements" className="transition-colors hover:text-foreground">Announcements</a>
           <a href="#catalog" className="transition-colors hover:text-foreground">Catalog</a>
         </nav>
-        <Button asChild>
+        <Button asChild className="shrink-0">
           <Link to={user ? dashboardPath(user.role) : "/login"}>
             {user ? "Dashboard" : "Sign in"}
           </Link>
